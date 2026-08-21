@@ -338,8 +338,11 @@
                 const gridContainer = document.getElementById("patient-doctors-grid");
 
                 try {
-                    const res = await AppConfig.fetch('/api/doctors');
-                    if (res && res.success && res.doctors) {
+                    // /api/doctors is a public endpoint - no auth needed
+                    const res = await AppConfig.fetch('/api/doctors', { skipAuth: true });
+                    console.log('Doctor API response:', res);
+                    
+                    if (res && res.success && res.doctors && res.doctors.length > 0) {
                         allDoctors = res.doctors;
 
                         // 3a. Populate Dropdown
@@ -356,8 +359,24 @@
 
                         // 3b. Render Full Doctor Cards Grid
                         renderDoctorCards(allDoctors);
+                    } else if (res && res.success && res.doctors && res.doctors.length === 0) {
+                        doctorSelect.innerHTML = '<option disabled selected value="">No doctors available</option>';
+                        gridContainer.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400">
+                            <i data-lucide="user-x" class="w-10 h-10 mx-auto mb-2"></i>
+                            <p class="font-semibold">No Doctors Available</p>
+                            <p class="text-xs mt-1">Please check back later.</p>
+                        </div>`;
+                        if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
+                    } else {
+                        console.error('Unexpected doctors API response:', res);
+                        doctorSelect.innerHTML = '<option disabled selected value="">Error loading doctors</option>';
+                        gridContainer.innerHTML = `<div class="col-span-full text-center text-red-500 py-6 text-sm">
+                            <p>Could not load doctor directory.</p>
+                            <p class="text-xs text-slate-400 mt-1">${res?.message || 'Unexpected response from server.'}</p>
+                        </div>`;
                     }
                 } catch(e) {
+                    console.error('Doctor load error:', e);
                     doctorSelect.innerHTML = '<option disabled selected value="">Error loading doctors</option>';
                     gridContainer.innerHTML = `<div class="col-span-full text-center text-red-500 py-6">Failed to load doctor directory.</div>`;
                 }
