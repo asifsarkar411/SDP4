@@ -55,12 +55,18 @@ const AppConfig = {
     };
 
     if (!options.skipAuth) {
-      if (endpoint.startsWith('/api/admin')) {
-        const adminToken = this.getAdminToken();
-        if (adminToken) headers['Authorization'] = `Bearer ${adminToken}`;
-      } else {
-        const patientToken = this.getPatientToken();
-        if (patientToken) headers['Authorization'] = `Bearer ${patientToken}`;
+      const adminToken = this.getAdminToken();
+      const patientToken = this.getPatientToken();
+      const isAdminContext = window.location.pathname.includes('admin') || options.asAdmin || endpoint.startsWith('/api/admin');
+
+      if (isAdminContext && adminToken) {
+        headers['Authorization'] = `Bearer ${adminToken}`;
+      } else if (patientToken && (endpoint.includes('/my') || !adminToken)) {
+        headers['Authorization'] = `Bearer ${patientToken}`;
+      } else if (adminToken) {
+        headers['Authorization'] = `Bearer ${adminToken}`;
+      } else if (patientToken) {
+        headers['Authorization'] = `Bearer ${patientToken}`;
       }
     }
 
