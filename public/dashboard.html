@@ -31,31 +31,9 @@
     <link rel="stylesheet" href="floating-contact.css">
 
     <style>
-        /* PRINT STYLES */
+        /* Print Slip Utilities */
         @media print {
-            body * {
-                visibility: hidden;
-            }
-            #receipt-modal,
-            #receipt-content, 
-            #receipt-content * {
-                visibility: visible;
-            }
-            #receipt-content {
-                position: absolute;
-                left: 0;
-                top: 0;
-                width: 100%;
-                padding: 2rem;
-                border: none;
-                box-shadow: none;
-                margin: 0;
-            }
-            .modal-backdrop,
-            .modal-action,
-            .modal-close-btn {
-                display: none !important;
-            }
+            body { background: #fff !important; }
         }
     </style>
 </head>
@@ -274,7 +252,7 @@
             </div>
 
             <div class="modal-action flex justify-between items-center mt-6">
-                <button type="button" onclick="window.print()" class="btn btn-sm btn-outline btn-primary gap-1">
+                <button type="button" onclick="window.printReceiptSlip()" class="btn btn-sm btn-primary text-white gap-1.5 shadow">
                     <i data-lucide="printer" class="w-4 h-4"></i> Print Slip
                 </button>
                 <form method="dialog">
@@ -603,6 +581,217 @@
                 } catch(e) {
                     AppConfig.showToast('Error loading receipt', 'error');
                 }
+            };
+
+            // Global print slip generator (clean 1-page document)
+            window.printReceiptSlip = () => {
+                const appId = document.getElementById('receipt-id').textContent;
+                const pName = document.getElementById('receipt-name').textContent;
+                const docName = document.getElementById('receipt-doctor').textContent;
+                const appDate = document.getElementById('receipt-date').textContent;
+                const appTime = document.getElementById('receipt-time').textContent;
+                const reason = document.getElementById('receipt-reason').textContent;
+                const hospName = window.HOSPITAL_SETTINGS?.hospitalName || 'HEALTH CARE HOSPITAL';
+                const hospAddress = window.HOSPITAL_SETTINGS?.address || '123 Health St, Medical City, Dhaka';
+                const hotline = window.HOSPITAL_SETTINGS?.emergencyPhone || '+880 1800-999999';
+
+                const printWindow = window.open('', '_blank', 'width=800,height=900');
+                if (!printWindow) {
+                    AppConfig.showToast('Please allow popups to print slip.', 'warning');
+                    return;
+                }
+
+                printWindow.document.write(`
+                    <!DOCTYPE html>
+                    <html lang="en">
+                    <head>
+                        <meta charset="UTF-8">
+                        <title>${hospName} - Appointment Slip (${appId})</title>
+                        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+                        <style>
+                            @page {
+                                size: A4 portrait;
+                                margin: 15mm;
+                            }
+                            * {
+                                box-sizing: border-box;
+                                margin: 0;
+                                padding: 0;
+                                font-family: 'Inter', system-ui, sans-serif;
+                            }
+                            body {
+                                background: #ffffff;
+                                color: #1e293b;
+                                padding: 20px;
+                            }
+                            .slip-card {
+                                max-width: 650px;
+                                margin: 0 auto;
+                                border: 2px solid #0284c7;
+                                border-radius: 16px;
+                                padding: 32px;
+                                background: #ffffff;
+                            }
+                            .header {
+                                text-align: center;
+                                border-bottom: 2px dashed #cbd5e1;
+                                padding-bottom: 20px;
+                                margin-bottom: 24px;
+                            }
+                            .hospital-name {
+                                color: #0284c7;
+                                font-size: 26px;
+                                font-weight: 900;
+                                letter-spacing: -0.5px;
+                                text-transform: uppercase;
+                            }
+                            .hospital-meta {
+                                font-size: 12px;
+                                color: #64748b;
+                                margin-top: 4px;
+                            }
+                            .badge {
+                                display: inline-block;
+                                margin-top: 14px;
+                                padding: 5px 16px;
+                                background: #ecfdf5;
+                                color: #047857;
+                                border: 1px solid #a7f3d0;
+                                border-radius: 9999px;
+                                font-size: 11px;
+                                font-weight: 800;
+                                letter-spacing: 0.5px;
+                                text-transform: uppercase;
+                            }
+                            .slip-table {
+                                width: 100%;
+                                border-collapse: collapse;
+                                margin-bottom: 24px;
+                                background: #f8fafc;
+                                border-radius: 12px;
+                                overflow: hidden;
+                                border: 1px solid #e2e8f0;
+                            }
+                            .slip-table td {
+                                padding: 12px 18px;
+                                font-size: 13px;
+                                border-bottom: 1px solid #e2e8f0;
+                            }
+                            .slip-table tr:last-child td {
+                                border-bottom: none;
+                            }
+                            .lbl {
+                                color: #64748b;
+                                width: 38%;
+                                font-weight: 600;
+                            }
+                            .val {
+                                color: #0f172a;
+                                font-weight: 700;
+                            }
+                            .val.doc {
+                                color: #0284c7;
+                                font-size: 14px;
+                            }
+                            .val.id {
+                                font-family: monospace;
+                                color: #475569;
+                            }
+                            .status-tag {
+                                display: inline-block;
+                                padding: 3px 10px;
+                                background: #10b981;
+                                color: #ffffff;
+                                border-radius: 6px;
+                                font-size: 11px;
+                                font-weight: 700;
+                            }
+                            .instructions {
+                                background: #f0fdf4;
+                                border: 1px solid #bbf7d0;
+                                border-radius: 10px;
+                                padding: 12px 16px;
+                                font-size: 12px;
+                                color: #166534;
+                                margin-bottom: 20px;
+                                line-height: 1.5;
+                            }
+                            .footer {
+                                text-align: center;
+                                border-top: 1px solid #e2e8f0;
+                                padding-top: 16px;
+                                font-size: 11px;
+                                color: #94a3b8;
+                            }
+                            .barcode {
+                                margin-top: 10px;
+                                font-family: monospace;
+                                letter-spacing: 4px;
+                                font-size: 12px;
+                                color: #64748b;
+                            }
+                        </style>
+                    </head>
+                    <body>
+                        <div class="slip-card">
+                            <div class="header">
+                                <h1 class="hospital-name">${hospName}</h1>
+                                <p class="hospital-meta">${hospAddress} | Hotline: ${hotline}</p>
+                                <span class="badge">Confirmed Appointment Booking Slip</span>
+                            </div>
+
+                            <table class="slip-table">
+                                <tr>
+                                    <td class="lbl">Appointment ID:</td>
+                                    <td class="val id">${appId}</td>
+                                </tr>
+                                <tr>
+                                    <td class="lbl">Patient Full Name:</td>
+                                    <td class="val">${pName}</td>
+                                </tr>
+                                <tr>
+                                    <td class="lbl">Consultant Specialist:</td>
+                                    <td class="val doc">${docName}</td>
+                                </tr>
+                                <tr>
+                                    <td class="lbl">Appointment Date:</td>
+                                    <td class="val">${appDate}</td>
+                                </tr>
+                                <tr>
+                                    <td class="lbl">Consultation Time Slot:</td>
+                                    <td class="val">${appTime}</td>
+                                </tr>
+                                <tr>
+                                    <td class="lbl">Reason for Visit:</td>
+                                    <td class="val">${reason}</td>
+                                </tr>
+                                <tr>
+                                    <td class="lbl">Booking Status:</td>
+                                    <td><span class="status-tag">Confirmed</span></td>
+                                </tr>
+                            </table>
+
+                            <div class="instructions">
+                                <strong>Patient Notice:</strong> Please present this printed slip at the hospital OPD reception 15 minutes before your scheduled appointment time.
+                            </div>
+
+                            <div class="footer">
+                                <p>Thank you for choosing ${hospName}. Your health is our highest priority.</p>
+                                <p class="barcode">*HCH-${appId.slice(-8).toUpperCase()}*</p>
+                            </div>
+                        </div>
+
+                        <script>
+                            window.onload = function() {
+                                window.focus();
+                                window.print();
+                                setTimeout(function() { window.close(); }, 800);
+                            };
+                        </script>
+                    </body>
+                    </html>
+                `);
+                printWindow.document.close();
             };
 
             // Global cancel appointment
