@@ -31,30 +31,35 @@
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="floating-contact.css">
 </head>
-<body class="bg-gray-50 min-h-screen font-sans text-gray-800 flex flex-col">
+<body class="bg-slate-50 min-h-screen font-sans text-slate-800 flex flex-col">
 
     <!-- Dynamic Hospital Announcement Banner -->
     <div id="hospital-announcement-banner"></div>
 
     <!-- Navigation Bar -->
-    <nav class="navbar bg-base-100 shadow-md sticky top-0 z-30 px-4 lg:px-8 border-b border-base-200">
-        <div class="navbar-start flex items-center gap-2">
-            <div class="p-2 bg-primary/10 text-primary rounded-xl">
+    <nav class="navbar bg-base-100/90 backdrop-blur-md shadow-sm sticky top-0 z-30 px-4 lg:px-8 border-b border-base-200">
+        <div class="navbar-start flex items-center gap-1 sm:gap-2">
+            <button id="mobile-menu-btn" class="btn btn-ghost btn-sm btn-circle lg:hidden text-slate-700" title="Open Navigation Menu">
+                <i data-lucide="menu" class="w-5 h-5"></i>
+            </button>
+            <div class="p-2 bg-primary/10 text-primary rounded-xl flex-shrink-0">
                 <i data-lucide="cross" class="w-6 h-6"></i>
             </div>
-            <a href="index.html" class="font-extrabold text-lg sm:text-xl text-primary tracking-tight" data-hch="hospitalName">HEALTH CARE HOSPITAL</a>
+            <a href="index.html" class="font-black text-base sm:text-xl text-primary tracking-tight truncate" data-hch="hospitalName">HEALTH CARE HOSPITAL</a>
         </div>
+
         <div class="navbar-center hidden lg:flex">
-            <ul class="menu menu-horizontal px-1 font-medium text-sm gap-1">
-                <li><a href="index.html" class="active text-white bg-primary"><i data-lucide="home" class="w-4 h-4 mr-1"></i> Home</a></li>
-                <li><a href="services.html"><i data-lucide="briefcase-medical" class="w-4 h-4 mr-1"></i> Services</a></li>
-                <li><a href="doctors.html"><i data-lucide="stethoscope" class="w-4 h-4 mr-1"></i> Our Doctors</a></li>
-                <li><a href="about.html"><i data-lucide="info" class="w-4 h-4 mr-1"></i> About Us</a></li>
+            <ul class="menu menu-horizontal px-1 font-semibold text-sm gap-1">
+                <li><a href="index.html" class="active text-white bg-primary shadow-sm"><i data-lucide="home" class="w-4 h-4 mr-1"></i> Home</a></li>
+                <li><a href="services.html" class="hover:text-primary"><i data-lucide="briefcase-medical" class="w-4 h-4 mr-1"></i> Services</a></li>
+                <li><a href="doctors.html" class="hover:text-primary"><i data-lucide="stethoscope" class="w-4 h-4 mr-1"></i> Our Doctors</a></li>
+                <li><a href="about.html" class="hover:text-primary"><i data-lucide="info" class="w-4 h-4 mr-1"></i> About Us</a></li>
             </ul>
         </div>
+
         <div class="navbar-end flex items-center space-x-2">
             <div id="nav-auth-container" class="flex items-center gap-2">
-                <a href="signup.html" class="btn btn-ghost btn-sm text-xs sm:text-sm">
+                <a href="signup.html" class="btn btn-ghost btn-sm text-xs sm:text-sm hidden sm:inline-flex">
                     <i data-lucide="user-plus" class="w-4 h-4 mr-1"></i> Sign Up
                 </a>
                 <a href="login.html" class="btn btn-primary btn-sm text-white text-xs sm:text-sm shadow">
@@ -65,23 +70,23 @@
     </nav>
     
     <!-- Hero Section -->
-    <div class="hero min-h-[65vh] bg-gradient-to-br from-sky-50 via-teal-50/50 to-white relative overflow-hidden py-12">
+    <div class="hero min-h-[70vh] bg-gradient-mesh relative overflow-hidden py-12 lg:py-20 animate-fade-in">
       <div class="hero-content text-center max-w-4xl mx-auto px-4 z-10">
         <div>
-          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 text-primary text-xs sm:text-sm font-bold mb-6 animate-pulse">
-            <i data-lucide="sparkles" class="w-4 h-4"></i> 24/7 World-Class Healthcare & Specialized Care
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sky-500/10 text-sky-700 text-xs sm:text-sm font-bold mb-6 animate-float shadow-sm border border-sky-500/20">
+            <i data-lucide="sparkles" class="w-4 h-4 text-sky-500"></i> 24/7 World-Class Healthcare & Specialized Care
           </div>
-          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black text-slate-900 leading-tight" data-hch="tagline">
+          <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black text-slate-900 leading-tight tracking-tight hero-title" data-hch="tagline">
             Your Journey to Wellness Starts Here. Your Health, Our Priority.
           </h1>
-          <p class="py-6 text-slate-600 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed" data-hch="welcomeText">
+          <p class="py-6 text-slate-600 text-sm sm:text-lg max-w-2xl mx-auto leading-relaxed" data-hch="welcomeText">
             Welcome to HEALTH CARE HOSPITAL, where your family's health is our highest calling. We provide outstanding medical care in a supportive and comfortable environment.
           </p>
           <div class="flex flex-wrap justify-center gap-4 mt-2">
-            <a href="dashboard.html" class="btn btn-primary btn-lg text-white shadow-xl hover:shadow-2xl transition-all">
+            <a href="dashboard.html" class="btn btn-primary btn-md sm:btn-lg text-white shadow-xl hover:shadow-2xl transition-all card-hover-effect">
                 <i data-lucide="calendar-plus" class="w-5 h-5 mr-2"></i> Book Doctor Appointment
             </a>
-            <a href="doctors.html" class="btn btn-outline btn-primary btn-lg shadow-sm">
+            <a href="doctors.html" class="btn btn-outline btn-primary btn-md sm:btn-lg shadow-sm card-hover-effect">
                 <i data-lucide="stethoscope" class="w-5 h-5 mr-2"></i> Find a Specialist
             </a>
           </div>
@@ -91,45 +96,48 @@
 
     <!-- Image Carousel Facility Highlights -->
     <div class="container mx-auto p-4 md:p-8">
-      <div id="image-carousel" class="carousel w-full rounded-2xl shadow-xl border border-base-200 overflow-hidden" style="height: 380px;">
+      <div id="image-carousel" class="carousel w-full rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden" style="height: 380px;">
         <div id="slide1" class="carousel-item relative w-full bg-slate-900">
           <img src="./src/WhatsApp Image 2025-10-29 at 23.20.33_41ae1a97.jpg" class="w-full h-full object-cover" alt="Hospital Facility 1" onerror="this.src='https://images.unsplash.com/photo-1586773860418-d37222d8fce3?w=1200&auto=format&fit=crop&q=80'" />
-          <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent flex items-end p-8 text-white">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-6 sm:p-10 text-white">
             <div>
-              <h3 class="text-2xl font-bold">State-of-the-Art Medical Facility</h3>
-              <p class="text-sm text-gray-200">Modern operating theaters and advanced diagnostic labs</p>
+              <span class="badge badge-sm badge-info text-white font-bold mb-2">ADVANCED FACILITY</span>
+              <h3 class="text-xl sm:text-3xl font-bold">State-of-the-Art Medical Facility</h3>
+              <p class="text-xs sm:text-sm text-gray-200 mt-1">Modern operating theaters and high-precision diagnostic laboratories</p>
             </div>
           </div>
         </div> 
 
         <div id="slide2" class="carousel-item relative w-full bg-slate-900">
           <img src="./src/WhatsApp Image 2025-10-29 at 23.20.33_dd0b5a2c.jpg" class="w-full h-full object-cover" alt="Hospital Facility 2" onerror="this.src='https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=1200&auto=format&fit=crop&q=80'" />
-          <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent flex items-end p-8 text-white">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-6 sm:p-10 text-white">
             <div>
-              <h3 class="text-2xl font-bold">Compassionate Patient Care</h3>
-              <p class="text-sm text-gray-200">Dedicated nursing staff and world-class specialists</p>
+              <span class="badge badge-sm badge-success text-white font-bold mb-2">EXPERT NURSING</span>
+              <h3 class="text-xl sm:text-3xl font-bold">Compassionate Patient Care</h3>
+              <p class="text-xs sm:text-sm text-gray-200 mt-1">Dedicated healthcare professionals and comfortable private inpatient suites</p>
             </div>
           </div>
         </div> 
 
         <div id="slide3" class="carousel-item relative w-full bg-slate-900">
           <img src="./src/WhatsApp Image 2025-10-29 at 23.20.34_ce1b29ac.jpg" class="w-full h-full object-cover" alt="Hospital Facility 3" onerror="this.src='https://images.unsplash.com/photo-1516549655169-df83a0774514?w=1200&auto=format&fit=crop&q=80'" />
-          <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent flex items-end p-8 text-white">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-6 sm:p-10 text-white">
             <div>
-              <h3 class="text-2xl font-bold">24/7 Critical Care & Emergency</h3>
-              <p class="text-sm text-gray-200">Rapid response trauma teams and ICU ambulances</p>
+              <span class="badge badge-sm badge-error text-white font-bold mb-2">24/7 TRAUMA</span>
+              <h3 class="text-xl sm:text-3xl font-bold">Rapid Response Critical Emergency Care</h3>
+              <p class="text-xs sm:text-sm text-gray-200 mt-1">Immediate life-support ambulances and 24-hour emergency medical specialists</p>
             </div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Core Services Section (Dynamically Loaded from Database) -->
+    <!-- Core Services Section (Dynamic) -->
     <div class="container mx-auto p-4 md:p-8 my-8">
       <div class="text-center max-w-2xl mx-auto mb-10">
-        <span class="text-xs uppercase font-bold tracking-widest text-primary">Department Highlights</span>
+        <span class="text-xs uppercase font-extrabold tracking-widest text-primary">Department Highlights</span>
         <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-1">Our Core Medical Services</h2>
-        <p class="text-slate-500 text-sm mt-2">Comprehensive health services managed by board-certified doctors</p>
+        <p class="text-slate-500 text-sm mt-2">Comprehensive health services managed by board-certified specialists</p>
       </div>
 
       <div id="home-services-container" class="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -137,15 +145,15 @@
       </div>
 
       <div class="text-center mt-10">
-         <a href="services.html" class="btn btn-primary btn-outline px-8 shadow-sm">View All Hospital Services</a>
+         <a href="services.html" class="btn btn-primary btn-outline px-8 shadow-sm card-hover-effect">View All Hospital Services</a>
       </div>
     </div>
 
-    <!-- Featured Doctors Preview (Dynamically Loaded from Database) -->
+    <!-- Featured Doctors Preview (Dynamic) -->
     <div class="bg-slate-100/70 py-16">
       <div class="container mx-auto px-4">
         <div class="text-center max-w-2xl mx-auto mb-10">
-          <span class="text-xs uppercase font-bold tracking-widest text-secondary">Expert Faculty</span>
+          <span class="text-xs uppercase font-extrabold tracking-widest text-secondary">Expert Faculty</span>
           <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-1">Meet Our Specialists</h2>
           <p class="text-slate-500 text-sm mt-2">Experienced physicians committed to compassionate medical care</p>
         </div>
@@ -155,7 +163,7 @@
         </div>
 
         <div class="text-center mt-10">
-          <a href="doctors.html" class="btn btn-secondary text-white px-8 shadow-md">View All Doctors & Schedule</a>
+          <a href="doctors.html" class="btn btn-secondary text-white px-8 shadow-md card-hover-effect">View All Doctors & Schedule</a>
         </div>
       </div>
     </div>
@@ -168,7 +176,7 @@
           At HEALTH CARE HOSPITAL, we combine decades of medical expertise with genuine commitment to patient well-being.
         </p>
         
-        <div class="stats stats-vertical md:stats-horizontal shadow-2xl bg-white/10 backdrop-blur-md border border-white/20 text-white max-w-4xl mx-auto rounded-2xl">
+        <div class="stats stats-vertical md:stats-horizontal shadow-2xl bg-white/10 backdrop-blur-md border border-white/20 text-white max-w-4xl mx-auto rounded-3xl">
           <div class="stat">
             <div class="stat-figure text-sky-300"><i data-lucide="heart" class="w-8 h-8"></i></div>
             <div class="stat-title text-sky-200">Patients Treated</div>
@@ -237,12 +245,11 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', async () => {
-            // 1. Initialize Lucide Icons
             if (typeof lucide !== 'undefined' && lucide.createIcons) {
                 lucide.createIcons();
             }
 
-            // 2. Image Carousel Auto-scroll
+            // Image Carousel Auto-scroll
             const carousel = document.getElementById('image-carousel');
             if (carousel) {
                 const totalSlides = 3;
@@ -254,46 +261,43 @@
                         left: currentSlide * slideWidth,
                         behavior: 'smooth'
                     });
-                }, 3000);
+                }, 3500);
             }
 
-            // 3. Dynamically Load Featured Services
+            // Dynamically Load Featured Services
             try {
                 const res = await AppConfig.fetch('/api/services?featured=true');
                 const container = document.getElementById('home-services-container');
                 if (res && res.success && res.services && res.services.length > 0) {
                     container.innerHTML = res.services.slice(0, 3).map(s => `
-                        <div class="card bg-base-100 shadow-lg hover:shadow-2xl transition-all border border-base-200 rounded-2xl">
-                          <figure class="px-8 pt-8 text-primary">
-                            <div class="p-4 bg-primary/10 rounded-2xl">
-                                <i data-lucide="${s.icon || 'briefcase-medical'}" class="w-12 h-12"></i>
-                            </div>
-                          </figure>
-                          <div class="card-body items-center text-center">
-                            <h3 class="card-title text-xl font-bold text-slate-800">${s.title}</h3>
-                            <p class="text-sm text-slate-600">${s.description}</p>
+                        <div class="card bg-white shadow-lg hover:shadow-2xl transition-all border border-slate-100 rounded-3xl p-6 card-hover-effect">
+                          <div class="p-4 bg-sky-50 text-sky-600 rounded-2xl w-16 h-16 flex items-center justify-center mb-4">
+                              <i data-lucide="${s.icon || 'briefcase-medical'}" class="w-8 h-8"></i>
+                          </div>
+                          <h3 class="card-title text-xl font-bold text-slate-800">${s.title}</h3>
+                          <p class="text-sm text-slate-600 mt-2">${s.description}</p>
+                          <div class="mt-4 pt-3 border-t border-slate-100 flex justify-end">
+                            <a href="services.html" class="text-xs font-bold text-primary hover:underline flex items-center gap-1">
+                                Learn more <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                            </a>
                           </div>
                         </div>
                     `).join('');
-                } else {
-                    container.innerHTML = `
-                        <div class="col-span-full text-center py-6 text-slate-400">Services loading...</div>
-                    `;
                 }
             } catch(e) {
                 console.warn('Could not load services:', e);
             }
 
-            // 4. Dynamically Load Featured Doctors Preview
+            // Dynamically Load Featured Doctors Preview
             try {
                 const res = await AppConfig.fetch('/api/doctors');
                 const container = document.getElementById('home-doctors-container');
                 if (res && res.success && res.doctors && res.doctors.length > 0) {
                     container.innerHTML = res.doctors.slice(0, 3).map(doc => `
-                        <div class="card bg-white shadow-xl hover:shadow-2xl transition-all border border-slate-100 rounded-2xl overflow-hidden text-center">
-                            <figure class="px-6 pt-8">
+                        <div class="card bg-white shadow-xl hover:shadow-2xl transition-all border border-slate-100 rounded-3xl overflow-hidden text-center card-hover-effect">
+                            <figure class="px-6 pt-8 bg-gradient-to-b from-sky-50/60 to-transparent">
                                 <div class="avatar">
-                                    <div class="w-28 h-28 rounded-full ring-4 ring-primary/20 overflow-hidden bg-slate-100">
+                                    <div class="w-28 h-28 rounded-full ring-4 ring-primary/20 overflow-hidden bg-slate-100 shadow-md">
                                         <img src="${doc.image || 'https://storage.googleapis.com/proudcity/mebanenc/uploads/2021/03/placeholder-user.png'}" alt="${doc.name}" onerror="this.src='https://storage.googleapis.com/proudcity/mebanenc/uploads/2021/03/placeholder-user.png'" class="object-cover w-full h-full" />
                                     </div>
                                 </div>
@@ -303,7 +307,7 @@
                                 <h3 class="card-title text-lg font-bold text-slate-800 mt-1">${doc.name}</h3>
                                 <p class="text-xs text-slate-500 line-clamp-2">${doc.qualification}</p>
                                 <div class="card-actions mt-4 w-full">
-                                    <a href="dashboard.html" class="btn btn-primary btn-sm w-full text-white shadow">Book Appointment</a>
+                                    <a href="dashboard.html?doctor=${encodeURIComponent(doc.name)}" class="btn btn-primary btn-sm w-full text-white shadow">Book Appointment</a>
                                 </div>
                             </div>
                         </div>
