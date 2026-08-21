@@ -17,10 +17,20 @@ const AdminApp = {
       return;
     }
 
-    const adminData = AppConfig.getAdminData();
-    if (adminData) {
+    // Verify token validity with backend
+    try {
+      const meRes = await AppConfig.fetch('/api/admin/me');
+      if (!meRes || !meRes.success || !meRes.admin) {
+        AppConfig.clearAdminAuth();
+        AppConfig.showToast('Admin session expired. Please log in again.', 'warning');
+        setTimeout(() => window.location.href = 'admin-login.html', 800);
+        return;
+      }
+      AppConfig.setAdminData(meRes.admin);
       const userDisplay = document.getElementById('admin-user-display');
-      if (userDisplay) userDisplay.textContent = adminData.fullName || adminData.username || 'Super Admin';
+      if (userDisplay) userDisplay.textContent = meRes.admin.fullName || meRes.admin.username || 'Super Admin';
+    } catch (e) {
+      console.warn('Admin token check error:', e);
     }
 
     // 2. Setup Listeners & Clock
