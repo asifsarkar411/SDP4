@@ -337,11 +337,20 @@
             }
 
             if (currentUser) {
-                document.getElementById('patient-name').textContent = currentUser.fullName;
-                document.getElementById('nav-welcome').textContent = `Welcome, ${currentUser.fullName.split(' ')[0]}!`;
-                document.getElementById('patient-email-display').innerHTML = `<i data-lucide="mail" class="w-3.5 h-3.5 inline mr-1"></i> ${currentUser.email}`;
-                document.getElementById('patient-phone-display').innerHTML = `<i data-lucide="phone" class="w-3.5 h-3.5 inline mr-1"></i> ${currentUser.phone || 'N/A'}`;
-                document.getElementById('patient-meta-display').innerHTML = `<i data-lucide="activity" class="w-3.5 h-3.5 inline mr-1"></i> Age: ${currentUser.age || 'N/A'} | Blood: ${currentUser.bloodGroup || 'N/A'}`;
+                const pNameEl = document.getElementById('patient-name');
+                if (pNameEl) pNameEl.textContent = currentUser.fullName;
+                
+                const navWelcome = document.getElementById('nav-welcome');
+                if (navWelcome) navWelcome.textContent = `Welcome, ${currentUser.fullName.split(' ')[0]}!`;
+                
+                const emailEl = document.getElementById('patient-email-display');
+                if (emailEl) emailEl.innerHTML = `<i data-lucide="mail" class="w-3.5 h-3.5 inline mr-1"></i> ${currentUser.email}`;
+                
+                const phoneEl = document.getElementById('patient-phone-display');
+                if (phoneEl) phoneEl.innerHTML = `<i data-lucide="phone" class="w-3.5 h-3.5 inline mr-1"></i> ${currentUser.phone || 'N/A'}`;
+                
+                const metaEl = document.getElementById('patient-meta-display');
+                if (metaEl) metaEl.innerHTML = `<i data-lucide="activity" class="w-3.5 h-3.5 inline mr-1"></i> Age: ${currentUser.age || 'N/A'} | Blood: ${currentUser.bloodGroup || 'N/A'}`;
             }
 
             // 3. Load Doctors and render both Dropdown and Cards Grid
