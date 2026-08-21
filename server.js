@@ -27,7 +27,7 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Serve static frontend files
+// Serve static assets (CSS, JS, images)
 app.use(express.static(path.join(__dirname)));
 
 // API Routes
@@ -47,6 +47,41 @@ app.get('/api/health', (req, res) => {
     hospital: 'HEALTH CARE HOSPITAL',
     database: mongoose.connection.readyState === 1 ? 'Connected' : 'Connecting...',
     timestamp: new Date().toISOString()
+  });
+});
+
+// Explicit Page Routes
+app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
+app.get('/index.html', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
+app.get('/home.html', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
+app.get('/doctors.html', (req, res) => res.sendFile(path.join(__dirname, 'doctors.html')));
+app.get('/doctors', (req, res) => res.sendFile(path.join(__dirname, 'doctors.html')));
+app.get('/services.html', (req, res) => res.sendFile(path.join(__dirname, 'services.html')));
+app.get('/services', (req, res) => res.sendFile(path.join(__dirname, 'services.html')));
+app.get('/about.html', (req, res) => res.sendFile(path.join(__dirname, 'about.html')));
+app.get('/about', (req, res) => res.sendFile(path.join(__dirname, 'about.html')));
+app.get('/login.html', (req, res) => res.sendFile(path.join(__dirname, 'login.html')));
+app.get('/login', (req, res) => res.sendFile(path.join(__dirname, 'login.html')));
+app.get('/signup.html', (req, res) => res.sendFile(path.join(__dirname, 'signup.html')));
+app.get('/signup', (req, res) => res.sendFile(path.join(__dirname, 'signup.html')));
+app.get('/dashboard.html', (req, res) => res.sendFile(path.join(__dirname, 'dashboard.html')));
+app.get('/dashboard', (req, res) => res.sendFile(path.join(__dirname, 'dashboard.html')));
+app.get('/admin.html', (req, res) => res.sendFile(path.join(__dirname, 'admin.html')));
+app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'admin.html')));
+app.get('/admin-login.html', (req, res) => res.sendFile(path.join(__dirname, 'admin-login.html')));
+app.get('/admin-login', (req, res) => res.sendFile(path.join(__dirname, 'admin-login.html')));
+
+// Catch-all Fallback for Static Files or SPA
+app.get('*', (req, res) => {
+  if (req.path.startsWith('/api/')) {
+    return res.status(404).json({ success: false, message: 'API endpoint not found' });
+  }
+  const cleanPath = req.path.replace(/^\//, '');
+  const directPath = path.join(__dirname, cleanPath);
+  res.sendFile(directPath, (err) => {
+    if (err) {
+      res.sendFile(path.join(__dirname, 'index.html'));
+    }
   });
 });
 
