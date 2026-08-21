@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - HEALTH CARE HOSPITAL</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.2/dist/full.min.css" rel="stylesheet" type="text/css" />
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0284c7',
+                        secondary: '#0d9488',
+                        accent: '#8b5cf6',
+                        dark: '#0f172a'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                },
+            }
+        }
+    </script>
+
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .sidebar-link {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .sidebar-link.active {
+            background: linear-gradient(135deg, #0284c7, #0369a1);
+            color: #ffffff !important;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35);
+        }
+        .sidebar-link.active i {
+            color: #ffffff !important;
+        }
+        .sidebar-link:hover:not(.active) {
+            background-color: rgba(30, 41, 59, 0.7);
+            color: #ffffff;
+            transform: translateX(4px);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen font-sans text-slate-800 flex flex-col lg:flex-row">
+
+    <!-- Mobile Top Navigation Bar -->
+    <header class="lg:hidden bg-slate-900 text-white p-4 flex items-center justify-between shadow-lg sticky top-0 z-40">
+        <div class="flex items-center space-x-2.5">
+            <div class="p-2 bg-sky-500/20 text-sky-400 rounded-xl border border-sky-500/30">
+                <i data-lucide="shield-check" class="w-5 h-5"></i>
+            </div>
+            <div>
+                <span class="font-extrabold text-sm tracking-tight block">HEALTH CARE HOSPITAL</span>
+                <span class="text-[10px] text-sky-400 font-semibold uppercase">Super Admin Portal</span>
+            </div>
+        </div>
+        <button id="admin-mobile-toggle" class="btn btn-ghost btn-sm btn-circle text-white hover:bg-slate-800">
+            <i data-lucide="menu" class="w-6 h-6"></i>
+        </button>
+    </header>
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="admin-sidebar-backdrop" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden lg:hidden transition-opacity"></div>
+
+    <!-- Sidebar Navigation Drawer -->
+    <aside id="admin-sidebar" class="fixed lg:sticky top-0 left-0 bottom-0 w-72 bg-slate-900 text-slate-300 min-h-screen p-4 z-50 shadow-2xl flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out overflow-y-auto">
+        <div>
+            <!-- Brand -->
+            <div class="flex items-center justify-between px-3 py-4 mb-3 border-b border-slate-800">
+                <div class="flex items-center space-x-3">
+                    <div class="p-2.5 bg-sky-500/20 text-sky-400 rounded-2xl border border-sky-500/30 shadow-inner">
+                        <i data-lucide="shield-check" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-black text-white text-base leading-tight tracking-tight">HEALTH CARE</h2>
+                        <p class="text-[10px] text-sky-400 font-bold tracking-widest uppercase">Admin Control</p>
+                    </div>
+                </div>
+                <button id="admin-mobile-close" class="btn btn-ghost btn-xs btn-circle lg:hidden text-slate-400 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Grouped Navigation Options in Sidebar -->
+            <nav class="space-y-4 text-xs font-medium">
+                
+                <!-- Category 1: Main Operations -->
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-3 block mb-1.5">Overview & Bookings</span>
+                    <div class="space-y-1">
+                        <button data-tab="overview" class="sidebar-link active w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all">
+                            <div class="flex items-center gap-3">
+                                <i data-lucide="layout-dashboard" class="w-4 h-4 text-sky-400"></i>
+                                <span class="text-xs">Dashboard Overview</span>
+                            </div>
+                        </button>
+
+                        <button data-tab="appointments" class="sidebar-link w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all">
+                            <div class="flex items-center gap-3">
+                                <i data-lucide="calendar-check-2" class="w-4 h-4 text-emerald-400"></i>
+                                <span class="text-xs">Appointments</span>
+                            </div>
+                            <span id="badge-pending-count" class="badge badge-xs badge-warning font-bold">0</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Category 2: Clinical & Medical Faculty -->
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-3 block mb-1.5">Clinical Management</span>
+                    <div class="space-y-1">
+                        <button data-tab="doctors" class="sidebar-link w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all">
+                            <div class="flex items-center gap-3">
+                                <i data-lucide="stethoscope" class="w-4 h-4 text-blue-400"></i>
+                                <span class="text-xs">Doctors & Schedule</span>
+                            </div>
+                            <span id="badge-doctors-count" class="badge badge-xs badge-ghost text-[10px]">0</span>
+                        </button>
+
+                        <button data-tab="services" class="sidebar-link w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all">
+                            <div class="flex items-center gap-3">
+                                <i data-lucide="briefcase-medical" class="w-4 h-4 text-purple-400"></i>
+                                <span class="text-xs">Hospital Services</span>
+                            </div>
+                        </button>
+
+                        <button data-tab="patients" class="sidebar-link w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all">
+                            <div class="flex items-center gap-3">
+                                <i data-lucide="users" class="w-4 h-4 text-teal-400"></i>
+                                <span class="text-xs">Patient Accounts</span>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Category 3: Communication & CMS Settings -->
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-3 block mb-1.5">Hospital CMS & Support</span>
+                    <div class="space-y-1">
+                        <button data-tab="messages" class="sidebar-link w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all">
+                            <div class="flex items-center gap-3">
+                                <i data-lucide="message-square" class="w-4 h-4 text-amber-400"></i>
+                                <span class="text-xs">Inquiries & Feedback</span>
+                            </div>
+                            <span id="badge-messages-count" class="badge badge-xs badge-error font-bold">0</span>
+                        </button>
+
+                        <button data-tab="settings" class="sidebar-link w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all">
+                            <div class="flex items-center gap-3">
+                                <i data-lucide="sliders" class="w-4 h-4 text-slate-400"></i>
+                                <span class="text-xs">Hospital Settings (CMS)</span>
+                            </div>
+                        </button>
+
+                        <button data-tab="security" class="sidebar-link w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all">
+                            <div class="flex items-center gap-3">
+                                <i data-lucide="lock" class="w-4 h-4 text-rose-400"></i>
+                                <span class="text-xs">Security & Password</span>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+            </nav>
+        </div>
+
+        <!-- Sidebar Bottom Footer -->
+        <div class="pt-4 mt-6 border-t border-slate-800 space-y-3">
+            <div class="bg-slate-800/80 p-3 rounded-2xl flex items-center justify-between border border-slate-700/50">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center font-bold text-xs">
+                        SA
+                    </div>
+                    <div class="truncate max-w-[120px]">
+                        <p id="admin-user-display" class="text-xs font-bold text-white truncate">Super Admin</p>
+                        <p class="text-[10px] text-emerald-400 flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Active Session
+                        </p>
+                    </div>
+                </div>
+                <button id="admin-logout-btn" class="btn btn-ghost btn-xs text-rose-400 hover:bg-rose-500/20 hover:text-rose-300" title="Logout">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <a href="index.html" target="_blank" class="btn btn-sm btn-outline btn-info w-full text-xs">
+                <i data-lucide="external-link" class="w-3.5 h-3.5 mr-1"></i> Visit Website
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full overflow-x-hidden animate-fade-in">
+        
+        <!-- Top Action Bar -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 mb-6 border-b border-slate-200">
+            <div>
+                <h1 id="page-title" class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Dashboard Overview</h1>
+                <p id="page-subtitle" class="text-xs sm:text-sm text-slate-500 mt-0.5">Real-time medical center metrics & operations</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <span id="live-clock" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-mono font-bold text-slate-700 shadow-sm">
+                    --:--:--
+                </span>
+                <button id="refresh-data-btn" class="btn btn-sm btn-outline bg-white shadow-sm gap-1.5">
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Refresh
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= TAB 1: OVERVIEW ================= -->
+        <section id="tab-overview" class="admin-tab space-y-6">
+            <!-- Stats KPI Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="card bg-white shadow-sm border border-slate-100 p-5 rounded-2xl card-hover-effect">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Appointments</p>
+                            <h3 id="stat-total-app" class="text-3xl font-black text-slate-900 mt-1">--</h3>
+                            <p class="text-xs text-sky-600 font-medium mt-1"><span id="stat-today-app">0</span> today</p>
+                        </div>
+                        <div class="p-3 bg-sky-50 text-sky-600 rounded-2xl">
+                            <i data-lucide="calendar" class="w-7 h-7"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card bg-white shadow-sm border border-slate-100 p-5 rounded-2xl card-hover-effect">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Pending Approvals</p>
+                            <h3 id="stat-pending-app" class="text-3xl font-black text-amber-500 mt-1">--</h3>
+                            <p class="text-xs text-amber-600 font-medium mt-1">Requires confirmation</p>
+                        </div>
+                        <div class="p-3 bg-amber-50 text-amber-600 rounded-2xl">
+                            <i data-lucide="clock" class="w-7 h-7"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card bg-white shadow-sm border border-slate-100 p-5 rounded-2xl card-hover-effect">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Specialist Doctors</p>
+                            <h3 id="stat-total-doc" class="text-3xl font-black text-indigo-600 mt-1">--</h3>
+                            <p class="text-xs text-indigo-600 font-medium mt-1"><span id="stat-active-doc">0</span> Active</p>
+                        </div>
+                        <div class="p-3 bg-indigo-50 text-indigo-600 rounded-2xl">
+                            <i data-lucide="stethoscope" class="w-7 h-7"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card bg-white shadow-sm border border-slate-100 p-5 rounded-2xl card-hover-effect">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Registered Patients</p>
+                            <h3 id="stat-total-pat" class="text-3xl font-black text-emerald-600 mt-1">--</h3>
+                            <p class="text-xs text-emerald-600 font-medium mt-1">Database active</p>
+                        </div>
+                        <div class="p-3 bg-emerald-50 text-emerald-600 rounded-2xl">
+                            <i data-lucide="users" class="w-7 h-7"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Action Shortcuts -->
+            <div class="card bg-gradient-to-r from-sky-600 via-primary to-teal-700 text-white p-6 sm:p-8 rounded-3xl shadow-xl">
+                <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                    <div>
+                        <span class="badge badge-sm bg-white/20 text-white border-0 font-bold mb-2">QUICK OPERATIONS</span>
+                        <h3 class="text-xl sm:text-2xl font-bold">Quick Administrative Shortcuts</h3>
+                        <p class="text-sky-100 text-xs sm:text-sm mt-1">Easily configure doctor slots, add emergency services, or publish CMS announcements.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="AdminApp.switchTab('doctors'); AdminApp.openAddDoctorModal();" class="btn btn-sm bg-white text-sky-700 hover:bg-sky-50 border-0 font-bold shadow">
+                            <i data-lucide="user-plus" class="w-4 h-4 mr-1"></i> Add Doctor
+                        </button>
+                        <button onclick="AdminApp.switchTab('services'); AdminApp.openAddServiceModal();" class="btn btn-sm bg-white/20 text-white hover:bg-white/30 border-0 font-bold backdrop-blur">
+                            <i data-lucide="plus-circle" class="w-4 h-4 mr-1"></i> Add Service
+                        </button>
+                        <button onclick="AdminApp.switchTab('settings');" class="btn btn-sm bg-white/20 text-white hover:bg-white/30 border-0 font-bold backdrop-blur">
+                            <i data-lucide="sliders" class="w-4 h-4 mr-1"></i> Edit CMS Settings
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Appointments Table -->
+            <div class="card bg-white shadow-sm border border-slate-100 rounded-2xl overflow-hidden">
+                <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-800">Recent Appointments</h3>
+                        <p class="text-xs text-slate-400">Latest patient bookings across all departments</p>
+                    </div>
+                    <button onclick="AdminApp.switchTab('appointments')" class="btn btn-xs btn-outline btn-primary">
+                        View All
+                    </button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="table table-zebra w-full text-sm">
+                        <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+                            <tr>
+                                <th>Patient</th>
+                                <th>Doctor</th>
+                                <th>Date & Time</th>
+                                <th>Reason</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="overview-recent-appointments">
+                            <tr>
+                                <td colspan="6" class="text-center py-8 text-slate-400">Loading recent appointments...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 2: APPOINTMENTS ================= -->
+        <section id="tab-appointments" class="admin-tab hidden space-y-6">
+            <div class="card bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-3">
+                <div class="flex flex-col md:flex-row gap-3 items-center justify-between">
+                    <div class="relative w-full md:w-80">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                            <i data-lucide="search" class="w-4 h-4"></i>
+                        </span>
+                        <input type="text" id="appointment-search-input" placeholder="Search patient, phone, doctor..." class="input input-bordered input-sm w-full pl-9 bg-slate-50" />
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+                        <select id="appointment-filter-status" class="select select-bordered select-sm bg-slate-50 text-xs">
+                            <option value="all">All Statuses</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Confirmed">Confirmed</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+
+                        <input type="date" id="appointment-filter-date" class="input input-bordered input-sm bg-slate-50 text-xs" />
+
+                        <button id="appointment-reset-filters" class="btn btn-sm btn-ghost text-xs">
+                            Reset
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card bg-white shadow-sm border border-slate-100 rounded-2xl overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="table table-zebra w-full text-sm">
+                        <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+                            <tr>
+                                <th>ID / Date</th>
+                                <th>Patient Info</th>
+                                <th>Doctor & Branch</th>
+                                <th>Visit Reason</th>
+                                <th>Status</th>
+                                <th class="text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="appointments-table-body">
+                            <tr>
+                                <td colspan="6" class="text-center py-8 text-slate-400">Loading appointments...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 3: DOCTORS ================= -->
+        <section id="tab-doctors" class="admin-tab hidden space-y-6">
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-800">Hospital Medical Faculty</h3>
+                    <p class="text-xs text-slate-500">Manage doctors, consultation fees, active availability, and schedule slots.</p>
+                </div>
+                <button onclick="AdminApp.openAddDoctorModal()" class="btn btn-primary btn-sm shadow-md text-white">
+                    <i data-lucide="user-plus" class="w-4 h-4 mr-1"></i> Add New Doctor
+                </button>
+            </div>
+
+            <div id="doctors-grid-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="col-span-full text-center py-12 text-slate-400">Loading doctors directory...</div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 4: SERVICES ================= -->
+        <section id="tab-services" class="admin-tab hidden space-y-6">
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-800">Hospital Departments & Medical Services</h3>
+                    <p class="text-xs text-slate-500">Add, edit, or customize medical specialties and diagnostic facilities.</p>
+                </div>
+                <button onclick="AdminApp.openAddServiceModal()" class="btn btn-primary btn-sm shadow-md text-white">
+                    <i data-lucide="plus-circle" class="w-4 h-4 mr-1"></i> Add New Service
+                </button>
+            </div>
+
+            <div id="services-grid-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="col-span-full text-center py-12 text-slate-400">Loading services...</div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 5: PATIENTS ================= -->
+        <section id="tab-patients" class="admin-tab hidden space-y-6">
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-800">Registered Patient Directory</h3>
+                    <p class="text-xs text-slate-500">View registered accounts and appointment records.</p>
+                </div>
+                <div class="relative w-full sm:w-72">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                        <i data-lucide="search" class="w-4 h-4"></i>
+                    </span>
+                    <input type="text" id="patients-search-input" placeholder="Search patient name, email, phone..." class="input input-bordered input-sm w-full pl-9 bg-white" />
+                </div>
+            </div>
+
+            <div class="card bg-white shadow-sm border border-slate-100 rounded-2xl overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="table table-zebra w-full text-sm">
+                        <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+                            <tr>
+                                <th>Patient Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Age / Gender</th>
+                                <th>Blood Group</th>
+                                <th>Registered Date</th>
+                                <th class="text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="patients-table-body">
+                            <tr>
+                                <td colspan="7" class="text-center py-8 text-slate-400">Loading patient directory...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 6: MESSAGES / INQUIRIES ================= -->
+        <section id="tab-messages" class="admin-tab hidden space-y-6">
+            <div>
+                <h3 class="text-lg font-bold text-slate-800">Patient Inquiries & Feedback</h3>
+                <p class="text-xs text-slate-500">Messages sent via website floating contact widget and contact forms.</p>
+            </div>
+
+            <div class="card bg-white shadow-sm border border-slate-100 rounded-2xl overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="table table-zebra w-full text-sm">
+                        <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+                            <tr>
+                                <th>Status</th>
+                                <th>From</th>
+                                <th>Subject & Message</th>
+                                <th>Phone / Email</th>
+                                <th>Date</th>
+                                <th class="text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="messages-table-body">
+                            <tr>
+                                <td colspan="6" class="text-center py-8 text-slate-400">Loading inquiries...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 7: HOSPITAL SETTINGS / CMS ================= -->
+        <section id="tab-settings" class="admin-tab hidden space-y-6">
+            <div>
+                <h3 class="text-lg font-bold text-slate-800">Hospital CMS & Settings</h3>
+                <p class="text-xs text-slate-500">Live dynamic content management. Changes reflect immediately across the entire website.</p>
+            </div>
+
+            <form id="hospital-settings-form" class="space-y-6">
+                <!-- General Identity -->
+                <div class="card bg-white p-6 rounded-2xl shadow-sm border border-slate-100 space-y-4">
+                    <h4 class="text-base font-bold text-sky-700 flex items-center gap-2">
+                        <i data-lucide="building" class="w-5 h-5"></i> Hospital Identity
+                    </h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="form-control">
+                            <label class="label py-1"><span class="label-text text-xs font-semibold">Hospital Name *</span></label>
+                            <input type="text" id="set-hospitalName" required class="input input-bordered input-sm bg-slate-50" />
+                        </div>
+                        <div class="form-control">
+                            <label class="label py-1"><span class="label-text text-xs font-semibold">Tagline / Motto</span></label>
+                            <input type="text" id="set-tagline" class="input input-bordered input-sm bg-slate-50" />
+                        </div>
+                    </div>
+                    <div class="form-control">
+                        <label class="label py-1"><span class="label-text text-xs font-semibold">Homepage Welcome Introduction</span></label>
+                        <textarea id="set-welcomeText" rows="3" class="textarea textarea-bordered textarea-sm bg-slate-50"></textarea>
+                    </div>
+                </div>
+
+                <!-- Contact & Emergency -->
+                <div class="card bg-white p-6 rounded-2xl shadow-sm border border-slate-100 space-y-4">
+                    <h4 class="text-base font-bold text-rose-700 flex items-center gap-2">
+                        <i data-lucide="phone-call" class="w-5 h-5"></i> Contact & Emergency Hotline
+                    </h4>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="form-control">
+                            <label class="label py-1"><span class="label-text text-xs font-semibold">General Helpdesk Phone *</span></label>
+                            <input type="text" id="set-phone" required class="input input-bordered input-sm bg-slate-50" />
+                        </div>
+                        <div class="form-control">
+                            <label class="label py-1"><span class="label-text text-xs font-semibold">24/7 Emergency Hotline *</span></label>
+                            <input type="text" id="set-emergencyPhone" required class="input input-bordered input-sm bg-slate-50" />
+                        </div>
+                        <div class="form-control">
+                            <label class="label py-1"><span class="label-text text-xs font-semibold">WhatsApp Number (e.g. 8801700000000) *</span></label>
+                            <input type="text" id="set-whatsappNumber" required class="input input-bordered input-sm bg-slate-50" />
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="form-control">
+                            <label class="label py-1"><span class="label-text text-xs font-semibold">Official Email Address *</span></label>
+                            <input type="email" id="set-email" required class="input input-bordered input-sm bg-slate-50" />
+                        </div>
+                        <div class="form-control">
+                            <label class="label py-1"><span class="label-text text-xs font-semibold">Hospital Physical Address *</span></label>
+                            <input type="text" id="set-address" required class="input input-bordered input-sm bg-slate-50" />
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="form-control">
+                            <label class="label py-1"><span class="label-text text-xs font-semibold">Working Hours</span></label>
+                            <input type="text" id="set-workingHours" class="input input-bordered input-sm bg-slate-50" />
+                        </div>
+                        <div class="form-control">
+                            <label class="label py-1"><span class="label-text text-xs font-semibold">Emergency Hours</span></label>
+                            <input type="text" id="set-emergencyHours" class="input input-bordered input-sm bg-slate-50" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Announcement Banner -->
+                <div class="card bg-white p-6 rounded-2xl shadow-sm border border-slate-100 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-base font-bold text-amber-700 flex items-center gap-2">
+                            <i data-lucide="bell" class="w-5 h-5"></i> Announcement Banner
+                        </h4>
+                        <div class="form-control">
+                            <label class="label cursor-pointer gap-2 py-0">
+                                <span class="label-text text-xs font-semibold">Enable Banner</span>
+                                <input type="checkbox" id="set-announcementActive" class="toggle toggle-primary toggle-sm" />
+                            </label>
+                        </div>
+                    </div>
+                    <div class="form-control">
+                        <input type="text" id="set-announcement" placeholder="Announcement message displayed at the top of the website..." class="input input-bordered input-sm bg-slate-50" />
+                    </div>
+                </div>
+
+                <div class="flex justify-end pt-2">
+                    <button type="submit" id="save-settings-btn" class="btn btn-primary px-8 text-white shadow-lg">
+                        <i data-lucide="save" class="w-4 h-4 mr-1"></i> Save Hospital Settings
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- ================= TAB 8: SECURITY ================= -->
+        <section id="tab-security" class="admin-tab hidden space-y-6">
+            <div class="max-w-xl">
+                <div class="card bg-white p-6 rounded-2xl shadow-sm border border-slate-100 space-y-4">
+                    <h4 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                        <i data-lucide="key" class="w-5 h-5 text-sky-600"></i> Change Super Admin Password
+                    </h4>
+                    <p class="text-xs text-slate-500">Update your administrative credentials regularly to ensure database and hospital portal security.</p>
+
+                    <form id="change-admin-password-form" class="space-y-3">
+                        <div class="form-control">
+                            <label class="label py-1"><span class="label-text text-xs font-semibold">Current Password</span></label>
+                            <input type="password" id="admin-curr-pass" required placeholder="••••••••" class="input input-bordered input-sm bg-slate-50" />
+                        </div>
+                        <div class="form-control">
+                            <label class="label py-1"><span class="label-text text-xs font-semibold">New Password</span></label>
+                            <input type="password" id="admin-new-pass" required minlength="6" placeholder="At least 6 characters" class="input input-bordered input-sm bg-slate-50" />
+                        </div>
+                        <div class="form-control">
+                            <label class="label py-1"><span class="label-text text-xs font-semibold">Confirm New Password</span></label>
+                            <input type="password" id="admin-conf-pass" required minlength="6" placeholder="Repeat new password" class="input input-bordered input-sm bg-slate-50" />
+                        </div>
+                        <div class="pt-2">
+                            <button type="submit" id="change-pass-btn" class="btn btn-primary btn-sm text-white shadow">
+                                <i data-lucide="check" class="w-4 h-4 mr-1"></i> Update Password
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ================= MODALS ================= -->
+
+    <!-- Doctor Add/Edit Modal -->
+    <dialog id="doctor-modal" class="modal modal-bottom sm:modal-middle">
+        <div class="modal-box bg-white max-w-2xl rounded-2xl shadow-2xl p-6">
+            <form method="dialog">
+                <button class="btn btn-sm btn-circle btn-ghost absolute right-4 top-4">✕</button>
+            </form>
+            <h3 id="doctor-modal-title" class="font-bold text-xl text-slate-900 mb-4">Add New Doctor</h3>
+
+            <form id="doctor-form" class="space-y-4">
+                <input type="hidden" id="doc-id" />
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="form-control">
+                        <label class="label py-1"><span class="label-text text-xs font-semibold">Doctor Full Name *</span></label>
+                        <input type="text" id="doc-name" required placeholder="e.g. Dr. John Doe" class="input input-bordered input-sm bg-slate-50" />
+                    </div>
+                    <div class="form-control">
+                        <label class="label py-1"><span class="label-text text-xs font-semibold">Speciality *</span></label>
+                        <input type="text" id="doc-speciality" required placeholder="e.g. Cardiology, Pediatrics..." class="input input-bordered input-sm bg-slate-50" />
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="form-control">
+                        <label class="label py-1"><span class="label-text text-xs font-semibold">Degrees & Qualifications *</span></label>
+                        <input type="text" id="doc-qualification" required placeholder="e.g. MBBS, FCPS, MD" class="input input-bordered input-sm bg-slate-50" />
+                    </div>
+                    <div class="form-control">
+                        <label class="label py-1"><span class="label-text text-xs font-semibold">Experience (Years)</span></label>
+                        <input type="text" id="doc-experience" placeholder="e.g. 10+ Years" class="input input-bordered input-sm bg-slate-50" />
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="form-control">
+                        <label class="label py-1"><span class="label-text text-xs font-semibold">Consultation Fee (BDT)</span></label>
+                        <input type="number" id="doc-fee" placeholder="1000" class="input input-bordered input-sm bg-slate-50" />
+                    </div>
+                    <div class="form-control">
+                        <label class="label py-1"><span class="label-text text-xs font-semibold">OPD Room No.</span></label>
+                        <input type="text" id="doc-room" placeholder="Room 302" class="input input-bordered input-sm bg-slate-50" />
+                    </div>
+                    <div class="form-control">
+                        <label class="label py-1"><span class="label-text text-xs font-semibold">Status</span></label>
+                        <select id="doc-active" class="select select-bordered select-sm bg-slate-50">
+                            <option value="true">Active (Accepting)</option>
+                            <option value="false">Inactive / On Leave</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-control">
+                    <label class="label py-1"><span class="label-text text-xs font-semibold">Photo Image URL</span></label>
+                    <input type="text" id="doc-image" placeholder="https://... or ./src/..." class="input input-bordered input-sm bg-slate-50" />
+                </div>
+
+                <div class="form-control">
+                    <label class="label py-1"><span class="label-text text-xs font-semibold">Doctor Bio / Profile Summary</span></label>
+                    <textarea id="doc-bio" rows="2" class="textarea textarea-bordered textarea-sm bg-slate-50"></textarea>
+                </div>
+
+                <div class="modal-action">
+                    <button type="submit" id="doc-submit-btn" class="btn btn-primary btn-sm text-white shadow w-full sm:w-auto">
+                        Save Doctor
+                    </button>
+                </div>
+            </form>
+        </div>
+        <form method="dialog" class="modal-backdrop"><button>close</button></form>
+    </dialog>
+
+    <!-- Service Add/Edit Modal -->
+    <dialog id="service-modal" class="modal modal-bottom sm:modal-middle">
+        <div class="modal-box bg-white max-w-lg rounded-2xl shadow-2xl p-6">
+            <form method="dialog">
+                <button class="btn btn-sm btn-circle btn-ghost absolute right-4 top-4">✕</button>
+            </form>
+            <h3 id="service-modal-title" class="font-bold text-xl text-slate-900 mb-4">Add Hospital Service</h3>
+
+            <form id="service-form" class="space-y-4">
+                <input type="hidden" id="srv-id" />
+                <div class="form-control">
+                    <label class="label py-1"><span class="label-text text-xs font-semibold">Service Title *</span></label>
+                    <input type="text" id="srv-title" required placeholder="e.g. Cardiology & ICU" class="input input-bordered input-sm bg-slate-50" />
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="form-control">
+                        <label class="label py-1"><span class="label-text text-xs font-semibold">Category</span></label>
+                        <select id="srv-category" class="select select-bordered select-sm bg-slate-50">
+                            <option value="Specialty">Specialty</option>
+                            <option value="Emergency">Emergency</option>
+                            <option value="Diagnostic">Diagnostic</option>
+                            <option value="General">General</option>
+                        </select>
+                    </div>
+                    <div class="form-control">
+                        <label class="label py-1"><span class="label-text text-xs font-semibold">Lucide Icon Name</span></label>
+                        <input type="text" id="srv-icon" placeholder="e.g. heart-pulse, baby, brain" class="input input-bordered input-sm bg-slate-50" />
+                    </div>
+                </div>
+
+                <div class="form-control">
+                    <label class="label py-1"><span class="label-text text-xs font-semibold">Description *</span></label>
+                    <textarea id="srv-description" required rows="3" class="textarea textarea-bordered textarea-sm bg-slate-50"></textarea>
+                </div>
+
+                <div class="form-control">
+                    <label class="label cursor-pointer gap-2 justify-start py-0">
+                        <input type="checkbox" id="srv-featured" class="checkbox checkbox-primary checkbox-sm" checked />
+                        <span class="label-text text-xs font-semibold">Showcase on Homepage Core Services</span>
+                    </label>
+                </div>
+
+                <div class="modal-action">
+                    <button type="submit" id="srv-submit-btn" class="btn btn-primary btn-sm text-white shadow w-full sm:w-auto">
+                        Save Service
+                    </button>
+                </div>
+            </form>
+        </div>
+        <form method="dialog" class="modal-backdrop"><button>close</button></form>
+    </dialog>
+
+    <!-- Appointment View / Status Update Modal -->
+    <dialog id="appointment-modal" class="modal modal-bottom sm:modal-middle">
+        <div class="modal-box bg-white max-w-xl rounded-2xl shadow-2xl p-6">
+            <form method="dialog">
+                <button class="btn btn-sm btn-circle btn-ghost absolute right-4 top-4">✕</button>
+            </form>
+            <h3 class="font-bold text-xl text-slate-900 mb-2">Appointment Details</h3>
+            <p id="app-modal-id" class="text-xs font-mono text-slate-400 mb-4"></p>
+
+            <div id="app-modal-details" class="space-y-3 text-sm p-4 bg-slate-50 rounded-xl border border-slate-100 mb-4">
+                <!-- Populated via JS -->
+            </div>
+
+            <form id="appointment-status-form" class="space-y-4">
+                <input type="hidden" id="app-modal-target-id" />
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="form-control">
+                        <label class="label py-1"><span class="label-text text-xs font-semibold">Update Status</span></label>
+                        <select id="app-modal-status-select" class="select select-bordered select-sm">
+                            <option value="Pending">Pending</option>
+                            <option value="Confirmed">Confirmed</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                    <div class="form-control">
+                        <label class="label py-1"><span class="label-text text-xs font-semibold">Admin / Doctor Remarks</span></label>
+                        <input type="text" id="app-modal-remarks" placeholder="Optional notes..." class="input input-bordered input-sm" />
+                    </div>
+                </div>
+
+                <div class="modal-action flex justify-between items-center">
+                    <button type="button" id="app-print-receipt-btn" class="btn btn-sm btn-outline btn-info">
+                        <i data-lucide="printer" class="w-4 h-4 mr-1"></i> Print Invoice Slip
+                    </button>
+                    <button type="submit" class="btn btn-primary btn-sm text-white">
+                        Update Status
+                    </button>
+                </div>
+            </form>
+        </div>
+        <form method="dialog" class="modal-backdrop"><button>close</button></form>
+    </dialog>
+
+    <!-- Patient History Modal -->
+    <dialog id="patient-history-modal" class="modal modal-bottom sm:modal-middle">
+        <div class="modal-box bg-white max-w-2xl rounded-2xl shadow-2xl p-6">
+            <form method="dialog">
+                <button class="btn btn-sm btn-circle btn-ghost absolute right-4 top-4">✕</button>
+            </form>
+            <h3 id="patient-modal-title" class="font-bold text-xl text-slate-900 mb-4">Patient Profile & History</h3>
+            <div id="patient-modal-content" class="space-y-4 text-sm">
+                <!-- Populated via JS -->
+            </div>
+        </div>
+        <form method="dialog" class="modal-backdrop"><button>close</button></form>
+    </dialog>
+
+    <script src="app-config.js"></script>
+    <script src="admin.js"></script>
+    <script>
+        // Setup Admin Mobile Drawer
+        document.addEventListener('DOMContentLoaded', () => {
+            const toggleBtn = document.getElementById('admin-mobile-toggle');
+            const closeBtn = document.getElementById('admin-mobile-close');
+            const sidebar = document.getElementById('admin-sidebar');
+            const backdrop = document.getElementById('admin-sidebar-backdrop');
+
+            const openAdminSidebar = () => {
+                sidebar.classList.remove('-translate-x-full');
+                backdrop.classList.remove('hidden');
+            };
+
+            const closeAdminSidebar = () => {
+                sidebar.classList.add('-translate-x-full');
+                backdrop.classList.add('hidden');
+            };
+
+            toggleBtn?.addEventListener('click', openAdminSidebar);
+            closeBtn?.addEventListener('click', closeAdminSidebar);
+            backdrop?.addEventListener('click', closeAdminSidebar);
+
+            // Auto-close on tab click on mobile
+            document.querySelectorAll('.sidebar-link').forEach(link => {
+                link.addEventListener('click', () => {
+                    if (window.innerWidth < 1024) closeAdminSidebar();
+                });
+            });
+        });
+    </script>
+</body>
+</html>

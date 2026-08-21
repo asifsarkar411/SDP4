@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="cupcake">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HEALTH CARE HOSPITAL - Patient Dashboard</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.2/dist/full.min.css" rel="stylesheet" type="text/css" />
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#0284c7',
+                        secondary: '#0d9488',
+                    }
+                },
+            },
+            daisyui: {
+                themes: ["cupcake"],
+            },
+        }
+    </script>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="floating-contact.css">
+
+    <style>
+        /* PRINT STYLES */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #receipt-modal,
+            #receipt-content, 
+            #receipt-content * {
+                visibility: visible;
+            }
+            #receipt-content {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                padding: 2rem;
+                border: none;
+                box-shadow: none;
+                margin: 0;
+            }
+            .modal-backdrop,
+            .modal-action,
+            .modal-close-btn {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen font-sans text-gray-800 flex flex-col">
+
+    <!-- Navigation Bar -->
+    <nav class="navbar bg-base-100 shadow-md sticky top-0 z-30 px-4 lg:px-8 border-b border-base-200">
+        <div class="navbar-start flex items-center gap-2">
+            <div class="p-2 bg-primary/10 text-primary rounded-xl">
+                <i data-lucide="cross" class="w-6 h-6"></i>
+            </div>
+            <a href="index.html" class="font-extrabold text-lg sm:text-xl text-primary tracking-tight" data-hch="hospitalName">HEALTH CARE HOSPITAL</a>
+        </div>
+        <div class="navbar-center hidden md:flex">
+            <ul class="menu menu-horizontal px-1 font-medium text-sm gap-1">
+                <li><a href="index.html"><i data-lucide="home" class="w-4 h-4 mr-1"></i> Home</a></li>
+                <li><a href="services.html"><i data-lucide="briefcase-medical" class="w-4 h-4 mr-1"></i> Services</a></li>
+                <li><a href="doctors.html"><i data-lucide="stethoscope" class="w-4 h-4 mr-1"></i> Doctors</a></li>
+            </ul>
+        </div>
+        <div class="navbar-end flex items-center space-x-3">
+            <span class="font-semibold text-xs sm:text-sm text-slate-700 hidden sm:inline" id="nav-welcome">Welcome!</span>
+            <button id="logout-btn" class="btn btn-ghost btn-sm text-xs sm:text-sm text-error">
+                <i data-lucide="log-out" class="w-4 h-4 mr-1"></i> Logout
+            </button>
+        </div>
+    </nav>
+    
+    <main class="flex-grow p-4 md:p-8 max-w-6xl mx-auto w-full">
+        
+        <!-- Welcome Banner -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 bg-gradient-to-r from-sky-700 to-teal-800 text-white p-6 sm:p-8 rounded-3xl shadow-lg">
+            <div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 text-sky-200 text-xs font-bold mb-2">
+                    <i data-lucide="user-check" class="w-3.5 h-3.5"></i> Verified Patient Portal
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-black">
+                    Welcome, <span id="patient-name">Patient</span>!
+                </h1>
+                <p class="text-xs sm:text-sm text-sky-100 mt-1" id="patient-contact-info">
+                    Manage your consultation schedules and print appointment receipts.
+                </p>
+            </div>
+            <div class="flex-shrink-0">
+                <a href="#book" class="btn btn-sm sm:btn-md bg-white text-sky-800 hover:bg-sky-50 font-bold border-0 shadow">
+                    <i data-lucide="calendar-plus" class="w-4 h-4 mr-1"></i> New Appointment
+                </a>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+            <!-- Book New Appointment Form (Left) -->
+            <div id="book" class="lg:col-span-6 card bg-white shadow-xl rounded-3xl border border-slate-100 p-6 sm:p-8">
+                <div class="flex items-center gap-3 mb-6 pb-4 border-b border-slate-100">
+                    <div class="p-3 bg-primary/10 text-primary rounded-2xl">
+                        <i data-lucide="calendar-plus" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">Book Doctor Appointment</h2>
+                        <p class="text-xs text-slate-500">Choose a specialist and reserve your time slot</p>
+                    </div>
+                </div>
+
+                <form id="appointment-form" class="space-y-4">
+                    
+                    <!-- Doctor Selection -->
+                    <div class="form-control w-full">
+                        <label class="label py-1"><span class="label-text text-xs font-semibold text-slate-700">Choose Doctor & Department *</span></label>
+                        <div class="flex gap-2">
+                            <select id="doctor-select" class="select select-bordered flex-grow bg-slate-50 text-sm" required>
+                                <option disabled selected value="">-- Loading Doctors --</option>
+                            </select>
+                            <button type="button" id="view-schedule-btn" class="btn btn-outline btn-primary" title="View Available Days & Slots" disabled>
+                                <i data-lucide="calendar-days" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        <label class="label py-0.5"><span class="label-text-alt text-xs text-slate-400">Click calendar icon to pick from live schedule</span></label>
+                    </div>
+
+                    <!-- Date & Time Picker -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="form-control w-full">
+                            <label class="label py-1"><span class="label-text text-xs font-semibold text-slate-700">Appointment Date *</span></label>
+                            <input id="appointment-date" type="date" class="input input-bordered bg-slate-50 text-sm" required />
+                        </div>
+                        <div class="form-control w-full">
+                            <label class="label py-1"><span class="label-text text-xs font-semibold text-slate-700">Time Slot *</span></label>
+                            <input id="appointment-time" type="time" class="input input-bordered bg-slate-50 text-sm" required />
+                        </div>
+                    </div>
+                    
+                    <!-- Reason -->
+                    <div class="form-control">
+                        <label class="label py-1"><span class="label-text text-xs font-semibold text-slate-700">Reason for Visit</span></label>
+                        <textarea id="appointment-reason" rows="3" class="textarea textarea-bordered bg-slate-50 text-sm" placeholder="e.g. Regular health checkup, chest pain, child fever..."></textarea>
+                    </div>
+
+                    <!-- Submit Booking Button -->
+                    <div class="form-control pt-4">
+                        <button id="confirm-booking-btn" type="submit" class="btn btn-primary btn-md shadow-lg text-white w-full">
+                            <i data-lucide="calendar-plus" class="w-5 h-5 mr-2"></i> Confirm & Book Appointment
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Appointments List (Right) -->
+            <div class="lg:col-span-6 card bg-white shadow-xl rounded-3xl border border-slate-100 p-6 sm:p-8 flex flex-col">
+                <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-100">
+                    <div class="flex items-center gap-3">
+                        <div class="p-3 bg-secondary/10 text-secondary rounded-2xl">
+                            <i data-lucide="calendar-check" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-xl font-bold text-slate-900">Your Appointments</h2>
+                            <p class="text-xs text-slate-500">Upcoming consultations & history</p>
+                        </div>
+                    </div>
+                    <button id="refresh-appointments-btn" class="btn btn-ghost btn-xs text-primary" title="Refresh Appointments">
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <div id="appointments-list" class="space-y-4 flex-grow max-h-[500px] overflow-y-auto pr-1">
+                    <div class="text-center py-12 text-slate-400">
+                        <span class="loading loading-dots loading-lg text-primary"></span>
+                        <p class="mt-2 text-xs">Loading your appointment records...</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Receipt / Confirmation Invoice Modal -->
+    <dialog id="receipt-modal" class="modal modal-bottom sm:modal-middle">
+        <div class="modal-box bg-white max-w-xl rounded-3xl shadow-2xl p-6 sm:p-8">
+            <form method="dialog">
+                <button class="btn btn-sm btn-circle btn-ghost absolute right-4 top-4 modal-close-btn">✕</button>
+            </form>
+            
+            <div id="receipt-content" class="p-2 sm:p-4 bg-white text-slate-800">
+                <!-- Header -->
+                <div class="text-center pb-4 border-b-2 border-primary/20 mb-4">
+                    <div class="inline-flex items-center justify-center p-2.5 bg-primary/10 text-primary rounded-2xl mb-2">
+                        <i data-lucide="shield-check" class="w-7 h-7"></i>
+                    </div>
+                    <h2 class="text-2xl font-black text-primary tracking-tight" data-hch="hospitalName">HEALTH CARE HOSPITAL</h2>
+                    <p class="text-xs text-slate-500" data-hch="address">123 Health St, Medical City, Dhaka</p>
+                    <p class="text-xs text-slate-500">Emergency: <span data-hch="emergencyPhone">+880 1800-999999</span></p>
+                    <span class="inline-block mt-2 px-3 py-1 bg-emerald-50 text-emerald-700 font-bold text-xs rounded-full border border-emerald-200">
+                        APPOINTMENT BOOKING SLIP
+                    </span>
+                </div>
+
+                <!-- Slip Info Rows -->
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 space-y-2.5 text-xs sm:text-sm">
+                    <div class="flex justify-between"><span class="text-slate-500">Appointment ID:</span> <strong id="receipt-id" class="font-mono text-slate-900">--</strong></div>
+                    <div class="flex justify-between"><span class="text-slate-500">Patient Name:</span> <strong id="receipt-name" class="text-slate-900">--</strong></div>
+                    <div class="flex justify-between"><span class="text-slate-500">Specialist Doctor:</span> <strong id="receipt-doctor" class="text-sky-700">--</strong></div>
+                    <div class="flex justify-between"><span class="text-slate-500">Appointment Date:</span> <strong id="receipt-date" class="text-slate-900">--</strong></div>
+                    <div class="flex justify-between"><span class="text-slate-500">Appointment Time:</span> <strong id="receipt-time" class="text-slate-900">--</strong></div>
+                    <div class="flex justify-between"><span class="text-slate-500">Reason:</span> <span id="receipt-reason" class="text-slate-800">--</span></div>
+                    <div class="flex justify-between"><span class="text-slate-500">Status:</span> <span class="badge badge-success text-white badge-sm font-semibold">Confirmed</span></div>
+                </div>
+
+                <!-- Footer notice -->
+                <div class="mt-4 pt-3 border-t border-slate-100 text-center text-xs text-slate-500">
+                    <p>Please arrive at the hospital reception 15 minutes prior to your scheduled time.</p>
+                    <p class="text-primary font-semibold mt-1">Thank you for trusting HEALTH CARE HOSPITAL.</p>
+                </div>
+            </div>
+
+            <div class="modal-action flex justify-between items-center mt-6">
+                <button type="button" onclick="window.print()" class="btn btn-sm btn-outline btn-primary gap-1">
+                    <i data-lucide="printer" class="w-4 h-4"></i> Print Slip
+                </button>
+                <form method="dialog">
+                    <button class="btn btn-sm btn-ghost">Close</button>
+                </form>
+            </div>
+        </div>
+        <form method="dialog" class="modal-backdrop"><button>close</button></form>
+    </dialog>
+
+    <!-- Doctor Dynamic Schedule Modal -->
+    <dialog id="schedule-modal" class="modal modal-bottom sm:modal-middle">
+        <div class="modal-box bg-white max-w-2xl rounded-3xl shadow-2xl p-6">
+            <form method="dialog">
+                <button class="btn btn-sm btn-circle btn-ghost absolute right-4 top-4">✕</button>
+            </form>
+            <h3 class="font-bold text-lg text-slate-900" id="schedule-modal-title">Doctor Available Slots</h3>
+            <p class="text-xs text-slate-500 mt-1">Select an available date & time slot to auto-fill the appointment form.</p>
+
+            <div id="schedule-content" class="py-4 max-h-96 overflow-y-auto space-y-4">
+                <div class="text-center py-8">
+                    <span class="loading loading-dots loading-lg text-primary"></span>
+                    <p class="text-xs text-slate-500 mt-2">Loading dynamic slot availability...</p>
+                </div>
+            </div>
+        </div>
+        <form method="dialog" class="modal-backdrop"><button>close</button></form>
+    </dialog>
+
+    <!-- App Configuration & Floating Contact -->
+    <script src="app-config.js"></script>
+    <script src="floating-contact.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            if (typeof lucide !== 'undefined' && lucide.createIcons) {
+                lucide.createIcons();
+            }
+
+            // 1. Authentication Check
+            const token = AppConfig.getPatientToken();
+            if (!token) {
+                AppConfig.showToast("Please log in to access your patient dashboard.", "info");
+                setTimeout(() => window.location.href = "login.html", 400);
+                return;
+            }
+
+            let currentUser = AppConfig.getPatientData();
+            let allDoctors = [];
+
+            // 2. Load Patient Info
+            try {
+                const meRes = await AppConfig.fetch('/api/auth/me');
+                if (meRes && meRes.success && meRes.patient) {
+                    currentUser = meRes.patient;
+                    AppConfig.setPatientData(currentUser);
+                }
+            } catch(e) {
+                console.warn('Could not refresh profile from server');
+            }
+
+            if (currentUser) {
+                document.getElementById('patient-name').textContent = currentUser.fullName;
+                document.getElementById('nav-welcome').textContent = `Welcome, ${currentUser.fullName.split(' ')[0]}!`;
+                document.getElementById('patient-contact-info').textContent = `Email: ${currentUser.email} | Phone: ${currentUser.phone || 'N/A'}`;
+            }
+
+            // 3. Load Doctors for Select Dropdown
+            async function loadDoctorsDropdown() {
+                const doctorSelect = document.getElementById("doctor-select");
+                const viewScheduleBtn = document.getElementById("view-schedule-btn");
+                try {
+                    const res = await AppConfig.fetch('/api/doctors');
+                    if (res && res.success && res.doctors) {
+                        allDoctors = res.doctors;
+                        doctorSelect.innerHTML = '<option disabled selected value="">-- Choose a doctor --</option>' +
+                            allDoctors.map(d => `<option value="${d.name}" data-id="${d._id}">${d.name} (${d.speciality})</option>`).join('');
+
+                        // Pre-select doctor if query param exists
+                        const urlParams = new URLSearchParams(window.location.search);
+                        const preDoctor = urlParams.get('doctor');
+                        if (preDoctor) {
+                            doctorSelect.value = preDoctor;
+                            viewScheduleBtn.disabled = false;
+                        }
+                    }
+                } catch(e) {
+                    doctorSelect.innerHTML = '<option disabled selected value="">Error loading doctors</option>';
+                }
+            }
+
+            await loadDoctorsDropdown();
+
+            // 4. Load Patient's Appointments
+            async function loadAppointments() {
+                const listEl = document.getElementById("appointments-list");
+                listEl.innerHTML = `<div class="text-center py-8"><span class="loading loading-dots loading-md text-primary"></span><p class="mt-2 text-xs text-slate-400">Loading appointments...</p></div>`;
+
+                try {
+                    const res = await AppConfig.fetch('/api/appointments/my');
+                    if (res && res.success) {
+                        const appointments = res.appointments || [];
+                        if (appointments.length === 0) {
+                            listEl.innerHTML = `
+                                <div class="text-center py-12 bg-slate-50 rounded-2xl border border-slate-100 p-6">
+                                    <i data-lucide="calendar-x" class="w-10 h-10 text-slate-300 mx-auto mb-2"></i>
+                                    <p class="text-slate-600 font-semibold text-sm">No Appointments Yet</p>
+                                    <p class="text-xs text-slate-400 mt-1">Book your first doctor appointment using the form on the left.</p>
+                                </div>
+                            `;
+                        } else {
+                            listEl.innerHTML = appointments.map(app => {
+                                const statusBadge = app.status === 'Confirmed' 
+                                    ? '<span class="badge badge-success text-white text-xs font-semibold">Confirmed</span>'
+                                    : app.status === 'Completed'
+                                    ? '<span class="badge badge-info text-white text-xs font-semibold">Completed</span>'
+                                    : app.status === 'Cancelled'
+                                    ? '<span class="badge badge-error text-white text-xs font-semibold">Cancelled</span>'
+                                    : '<span class="badge badge-warning text-xs font-semibold">Pending</span>';
+
+                                return `
+                                    <div class="p-4 border border-slate-100 rounded-2xl bg-slate-50/50 hover:bg-slate-50 transition-colors shadow-sm space-y-2">
+                                        <div class="flex items-start justify-between">
+                                            <div>
+                                                <h4 class="font-bold text-base text-sky-800">${app.doctorName}</h4>
+                                                <p class="text-xs text-slate-500">${app.speciality || 'Specialist'} - ${app.branch || 'Main Hospital'}</p>
+                                            </div>
+                                            <div>${statusBadge}</div>
+                                        </div>
+                                        <div class="flex items-center gap-4 text-xs font-semibold text-slate-700 bg-white p-2 rounded-xl border border-slate-100">
+                                            <span class="flex items-center gap-1"><i data-lucide="calendar" class="w-3.5 h-3.5 text-primary"></i> ${app.appointmentDate}</span>
+                                            <span class="flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5 text-primary"></i> ${app.appointmentTime}</span>
+                                        </div>
+                                        <div class="flex items-center justify-between text-xs text-slate-600 pt-1">
+                                            <span class="truncate max-w-[200px]">Reason: ${app.reason || 'General'}</span>
+                                            <div class="space-x-1">
+                                                <button onclick="window.viewReceipt('${app._id}')" class="btn btn-xs btn-outline btn-info gap-1">
+                                                    <i data-lucide="printer" class="w-3 h-3"></i> Slip
+                                                </button>
+                                                ${app.status !== 'Cancelled' && app.status !== 'Completed' ? `
+                                                    <button onclick="window.cancelAppointment('${app._id}')" class="btn btn-xs btn-ghost text-error">
+                                                        Cancel
+                                                    </button>
+                                                ` : ''}
+                                            </div>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('');
+                        }
+                    }
+                } catch(e) {
+                    listEl.innerHTML = `<div class="text-center py-6 text-red-500 text-xs">Error loading appointments.</div>`;
+                }
+
+                if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
+            }
+
+            await loadAppointments();
+
+            document.getElementById('refresh-appointments-btn')?.addEventListener('click', loadAppointments);
+
+            // 5. Enable "View Schedule" on doctor select
+            const doctorSelect = document.getElementById("doctor-select");
+            const viewScheduleBtn = document.getElementById("view-schedule-btn");
+            doctorSelect.addEventListener("change", () => {
+                viewScheduleBtn.disabled = !doctorSelect.value;
+            });
+
+            // 6. Load Doctor Schedule Slots Modal
+            viewScheduleBtn.addEventListener("click", async () => {
+                const selectedDocName = doctorSelect.value;
+                const selectedOption = doctorSelect.options[doctorSelect.selectedIndex];
+                const docId = selectedOption ? selectedOption.dataset.id : null;
+
+                const scheduleModal = document.getElementById("schedule-modal");
+                const scheduleContent = document.getElementById("schedule-content");
+                const modalTitle = document.getElementById("schedule-modal-title");
+
+                modalTitle.textContent = `Schedule: ${selectedDocName}`;
+                scheduleContent.innerHTML = `<div class="text-center py-8"><span class="loading loading-dots loading-md text-primary"></span><p class="text-xs text-slate-400 mt-2">Checking real-time slots...</p></div>`;
+                scheduleModal.showModal();
+
+                try {
+                    let scheduleData = null;
+                    if (docId) {
+                        const res = await AppConfig.fetch(`/api/doctors/${docId}/schedule`);
+                        if (res && res.success) scheduleData = res.schedule;
+                    }
+
+                    if (!scheduleData || Object.keys(scheduleData).length === 0) {
+                        scheduleContent.innerHTML = `<p class="text-center py-6 text-slate-400 text-xs">No available slots for this doctor in the upcoming 7 days.</p>`;
+                        return;
+                    }
+
+                    scheduleContent.innerHTML = Object.values(scheduleData).map(day => `
+                        <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
+                            <h4 class="font-bold text-xs text-sky-800 mb-2">${day.formattedDate}</h4>
+                            <div class="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                                ${day.slots.map(slot => `
+                                    <button type="button" onclick="window.selectSlot('${day.date}', '${slot.time}')" class="btn btn-outline btn-xs btn-primary font-mono text-xs">
+                                        ${slot.time}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `).join('');
+                } catch(err) {
+                    scheduleContent.innerHTML = `<p class="text-center py-6 text-red-500 text-xs">Error generating doctor schedule.</p>`;
+                }
+            });
+
+            // Global slot select
+            window.selectSlot = (date, time) => {
+                document.getElementById("appointment-date").value = date;
+                document.getElementById("appointment-time").value = time;
+                document.getElementById("schedule-modal").close();
+                AppConfig.showToast(`Selected slot: ${date} at ${time}`, 'success');
+            };
+
+            // Global receipt view
+            window.viewReceipt = async (appId) => {
+                try {
+                    const res = await AppConfig.fetch(`/api/appointments/${appId}`);
+                    if (res && res.success && res.appointment) {
+                        const app = res.appointment;
+                        document.getElementById('receipt-id').textContent = app._id;
+                        document.getElementById('receipt-name').textContent = app.patientName;
+                        document.getElementById('receipt-doctor').textContent = app.doctorName;
+                        document.getElementById('receipt-date').textContent = app.appointmentDate;
+                        document.getElementById('receipt-time').textContent = app.appointmentTime;
+                        document.getElementById('receipt-reason').textContent = app.reason || 'General';
+                        document.getElementById('receipt-modal').showModal();
+                    }
+                } catch(e) {
+                    AppConfig.showToast('Error loading receipt', 'error');
+                }
+            };
+
+            // Global cancel appointment
+            window.cancelAppointment = async (appId) => {
+                if (!confirm('Are you sure you want to cancel this appointment?')) return;
+                try {
+                    const res = await AppConfig.fetch(`/api/appointments/${appId}`, { method: 'DELETE' });
+                    if (res && res.success) {
+                        AppConfig.showToast('Appointment cancelled successfully.', 'success');
+                        await loadAppointments();
+                    }
+                } catch(e) {
+                    AppConfig.showToast('Error cancelling appointment.', 'error');
+                }
+            };
+
+            // 7. Handle Appointment Booking Form Submit
+            const appointmentForm = document.getElementById("appointment-form");
+            const confirmBookingBtn = document.getElementById("confirm-booking-btn");
+
+            appointmentForm.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const selectedDocName = doctorSelect.value;
+                const selectedOption = doctorSelect.options[doctorSelect.selectedIndex];
+                const docId = selectedOption ? selectedOption.dataset.id : null;
+                const appointmentDate = document.getElementById("appointment-date").value;
+                const appointmentTime = document.getElementById("appointment-time").value;
+                const reason = document.getElementById("appointment-reason").value;
+
+                if (!selectedDocName || !appointmentDate || !appointmentTime) {
+                    AppConfig.showToast("Please choose doctor, date, and time.", "warning");
+                    return;
+                }
+
+                confirmBookingBtn.disabled = true;
+                confirmBookingBtn.innerHTML = `<span class="loading loading-spinner loading-sm"></span> Reserving Slot...`;
+
+                const payload = {
+                    doctorId: docId,
+                    doctorName: selectedDocName,
+                    appointmentDate,
+                    appointmentTime,
+                    reason: reason || 'General Consultation',
+                    patientName: currentUser.fullName,
+                    patientEmail: currentUser.email,
+                    patientPhone: currentUser.phone
+                };
+
+                try {
+                    const res = await AppConfig.fetch('/api/appointments', {
+                        method: 'POST',
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (res && res.success && res.appointment) {
+                        AppConfig.showToast('Appointment booked successfully!', 'success');
+                        
+                        // Populate Receipt modal
+                        const app = res.appointment;
+                        document.getElementById('receipt-id').textContent = app._id;
+                        document.getElementById('receipt-name').textContent = app.patientName;
+                        document.getElementById('receipt-doctor').textContent = app.doctorName;
+                        document.getElementById('receipt-date').textContent = app.appointmentDate;
+                        document.getElementById('receipt-time').textContent = app.appointmentTime;
+                        document.getElementById('receipt-reason').textContent = app.reason || 'General';
+                        
+                        document.getElementById('receipt-modal').showModal();
+                        appointmentForm.reset();
+                        await loadAppointments();
+                    } else {
+                        AppConfig.showToast(res.message || 'Booking failed.', 'error');
+                    }
+                } catch(error) {
+                    AppConfig.showToast('Error booking appointment.', 'error');
+                } finally {
+                    confirmBookingBtn.disabled = false;
+                    confirmBookingBtn.innerHTML = `<i data-lucide="calendar-plus" class="w-5 h-5 mr-2"></i> Confirm & Book Appointment`;
+                    if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
+                }
+            });
+
+            // 8. Logout
+            document.getElementById('logout-btn')?.addEventListener('click', () => {
+                AppConfig.clearPatientAuth();
+                AppConfig.showToast('Logged out successfully.', 'info');
+                setTimeout(() => window.location.href = 'index.html', 500);
+            });
+        });
+    </script>
+</body>
+</html>

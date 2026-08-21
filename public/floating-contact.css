@@ -1,0 +1,171 @@
+/* Floating Contact Widget Styling - HEALTH CARE HOSPITAL */
+
+.floating-contact-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 12px;
+}
+
+.floating-main-btn {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0284c7, #0ea5e9);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 25px -5px rgba(14, 165, 233, 0.5), 0 8px 10px -6px rgba(14, 165, 233, 0.4);
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 3px solid rgba(255, 255, 255, 0.8);
+  position: relative;
+}
+
+.floating-main-btn:hover {
+  transform: scale(1.08) rotate(5deg);
+  box-shadow: 0 15px 30px -5px rgba(14, 165, 233, 0.6);
+}
+
+.floating-main-btn .pulse-ring {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 2px solid #0284c7;
+  animation: pulse-animation 2s infinite;
+  pointer-events: none;
+}
+
+@keyframes pulse-animation {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.8;
+  }
+  70% {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+}
+
+.floating-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  opacity: 0;
+  transform: translateY(20px) scale(0.8);
+  pointer-events: none;
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.floating-contact-container.active .floating-options {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.floating-item {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.floating-item-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  transition: all 0.25s ease;
+  border: 2px solid white;
+}
+
+.floating-item-btn:hover {
+  transform: scale(1.15);
+}
+
+.floating-item-label {
+  background: rgba(15, 23, 42, 0.85);
+  color: #fff;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+  white-space: nowrap;
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(10px);
+  transition: all 0.2s ease;
+}
+
+.floating-item:hover .floating-item-label {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* Item Specific Colors */
+.btn-whatsapp {
+  background: linear-gradient(135deg, #25D366, #128C7E);
+}
+
+.btn-emergency {
+  background: linear-gradient(135deg, #EF4444, #DC2626);
+  animation: emergency-glow 1.5s infinite alternate;
+}
+
+@keyframes emergency-glow {
+  from {
+    box-shadow: 0 0 5px #ef4444, 0 0 10px #ef4444;
+  }
+  to {
+    box-shadow: 0 0 15px #ef4444, 0 0 25px #dc2626;
+  }
+}
+
+.btn-call {
+  background: linear-gradient(135deg, #3B82F6, #1D4ED8);
+}
+
+.btn-appointment {
+  background: linear-gradient(135deg, #8B5CF6, #6D28D9);
+}
+
+.btn-message {
+  background: linear-gradient(135deg, #10B981, #059669);
+}
+
+/* Mobile Adjustments */
+@media (max-width: 640px) {
+  .floating-contact-container {
+    bottom: 16px;
+    right: 16px;
+  }
+  .floating-main-btn {
+    width: 52px;
+    height: 52px;
+  }
+  .floating-item-btn {
+    width: 44px;
+    height: 44px;
+  }
+  .floating-item-label {
+    display: none; /* Hide labels on small mobile screens */
+  }
+}
